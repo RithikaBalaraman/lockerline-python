@@ -50,6 +50,12 @@ class DropOut(BaseModel):
     size_class: SizeClass
     flat: str
     dropped_at: UtcZ
+    code: str = Field(description="Shown once, to the courier")
+    expires_at: UtcZ
+
+
+class PickupIn(BaseModel):
+    code: str = Field(pattern=r"^\d{6}$")
 
 
 class ParcelOut(BaseModel):
