@@ -3,7 +3,7 @@ One tower here; every row still carries its tower_id, a foreign key to towers, a
 Seeding stays idempotent through its existence checks, not through composite unique constraints."""
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String,Text
 from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -50,3 +50,14 @@ class Parcel(Base):
     code_hash: Mapped[str] = mapped_column(String(64))
     code_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     code_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Event(Base):
+    """One row per transition, written in the same transaction as the change. Insert only."""
+    __tablename__ = "events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tower_id: Mapped[int] = mapped_column(ForeignKey("towers.id"))
+    parcel_id: Mapped[int] = mapped_column(ForeignKey("parcels.id"))
+    kind: Mapped[str] = mapped_column(String(16))                 # dropped | code_issued | opened
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    data: Mapped[str] = mapped_column(Text, default="{}")         # JSON: ids and facts, never the code or a name
